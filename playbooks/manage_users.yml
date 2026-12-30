@@ -1,7 +1,7 @@
 
 ---
 - name: Linux User Lifecycle Management
-  hosts: linux_targets
+  hosts: webservers
   become: true
   gather_facts: false
 
