@@ -1,6 +1,7 @@
 ---
 - name: Linux User Lifecycle Management
   hosts: webservers
+  strategy: linear
   become: true
   gather_facts: false
 
@@ -27,12 +28,12 @@
       changed_when: false
       delegate_to: localhost
       become: false
-      run_once: true
+      run_once: true  # noqa: run-once[task]
 
     - name: Load user records
       ansible.builtin.set_fact:
         user_records: "{{ csv_json.stdout | from_json }}"
-      run_once: true
+      run_once: true   # noqa: run-once[task]
       become: false
 
     # --------------------------------------------------
@@ -52,7 +53,7 @@
       loop: "{{ user_records }}"
       delegate_to: localhost
       become: false
-      run_once: true
+      run_once: true   # noqa: run-once[task]
 
     # --------------------------------------------------
     # DRY RUN REPORT
