@@ -24,4 +24,3 @@
           - sudo_result.stdout == "0"
         fail_msg: "Privilege escalation did not result in root"
         success_msg: "Privilege escalation successful"
-        
