@@ -1,4 +1,3 @@
-
 ---
 - name: Linux User Lifecycle Management
   hosts: webservers
@@ -46,7 +45,8 @@
           - item.username is match('^[a-z_][a-z0-9_-]*[$]?$')
           - item.state in ['present', 'disabled', 'absent']
           - item.groups | length > 0
-          - item.login_shell in ['/bin/bash', '/bin/sh', '/sbin/nologin']
+          - item.login_shell in
+            ['/bin/bash', '/bin/sh', '/sbin/nologin']
           - item.sudo_profile in ['none', 'linux_admin']
         fail_msg: "Invalid lifecycle record for {{ item.username }}"
       loop: "{{ user_records }}"
@@ -83,7 +83,9 @@
           Set lifecycle_approval=true to approve account removal.
       when:
         - not lifecycle_dry_run | bool
-        - user_records | selectattr('state', 'equalto', 'absent') | list | length > 0
+        - >-
+          user_records | selectattr('state', 'equalto', 'absent')
+          | list | length > 0
 
     # --------------------------------------------------
     # PRESENT - CREATE OR UPDATE USERS
@@ -93,7 +95,12 @@
       ansible.builtin.group:
         name: "{{ group_name }}"
         state: present
-      loop: "{{ user_records | selectattr('state', 'equalto', 'present') | map(attribute='groups') | flatten | unique }}"
+      loop: >-
+        {{ user_records
+        | selectattr('state', 'equalto', 'present')
+        | map(attribute='groups')
+        | flatten
+        | unique }}
       loop_control:
         loop_var: group_name
       when: not lifecycle_dry_run | bool
@@ -189,11 +196,17 @@
       ansible.builtin.assert:
         that:
           - item.stdout.split(':')[-1] == '/sbin/nologin'
-        fail_msg: "User {{ item.item.username }} is not properly disabled"
-      loop: "{{ disabled_user_check.results | selectattr('skipped', 'undefined') | list }}"
+        fail_msg: >-
+          User {{ item.item.username }} is not properly disabled
+      loop: >-
+        {{ disabled_user_check.results
+        | selectattr('skipped', 'undefined')
+        | list }}
       when:
         - not lifecycle_dry_run | bool
-        - user_records | selectattr('state', 'equalto', 'disabled') | list | length > 0
+        - >-
+          user_records | selectattr('state', 'equalto', 'disabled')
+          | list | length > 0
 
     # --------------------------------------------------
     # ABSENT - REMOVE ACCOUNT, RETAIN HOME DIRECTORY
@@ -229,7 +242,12 @@
         that:
           - item.rc != 0
         fail_msg: "User {{ item.item.username }} still exists"
-      loop: "{{ absent_user_check.results | selectattr('skipped', 'undefined') | list }}"
+      loop: >-
+        {{ absent_user_check.results
+        | selectattr('skipped', 'undefined')
+        | list }}
       when:
         - not lifecycle_dry_run | bool
-        - user_records | selectattr('state', 'equalto', 'absent') | list | length > 0
+        - >-
+          user_records | selectattr('state', 'equalto', 'absent')
+          | list | length > 0
