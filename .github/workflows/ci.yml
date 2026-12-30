@@ -109,7 +109,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         run: |
           mapfile -t PLAYBOOKS < <(
-            find playbooks -type f \( -name '.yml' -o -name '.yaml' \)
+            find playbooks -type f \( -name '*.yml' -o -name '*.yaml' \)
           )
 
           if [ ${#PLAYBOOKS[@]} -eq 0 ]; then
